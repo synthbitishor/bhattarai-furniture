@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://www.bhattaraifurniture.com/sitemap.xml
+Sitemap: https://bhattarai-furniture.vercel.app/sitemap.xml
