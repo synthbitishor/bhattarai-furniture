@@ -1,6 +1,6 @@
 import { COLOR_SWATCHES, getRecoloredImage, createFurnitureCutout } from "./recolor.js";
 
-const WHATSAPP_NUM = "9779701755555";
+let WHATSAPP_NUM = "9779701755555";
 const PAGE_SIZE = 24;
 const SHORTLIST_KEY = "bf_shortlist_v1";
 
@@ -92,11 +92,36 @@ async function init() {
   }, { passive: true });
 
   try {
-    const res = await fetch("data/products.json");
-    catalogData = await res.json();
-    allProducts = catalogData.products || [];
+    const [baseResult, cmsResult] = await Promise.allSettled([
+      fetch("data/products.json").then(r => r.json()),
+      fetch("/api/cms").then(r => (r.ok ? r.json() : null))
+    ]);
+    if (baseResult.status !== "fulfilled") throw new Error("products.json failed");
+    catalogData = baseResult.value;
+    let merged = catalogData.products || [];
+
+    if (cmsResult.status === "fulfilled" && cmsResult.value) {
+      const cms = cmsResult.value;
+      const overrides = cms.productOverrides || {};
+      const customs = (cms.customProducts || []).filter(p => !p.hidden);
+      const baseFiltered = merged
+        .map(p => (overrides[p.id] ? { ...p, ...overrides[p.id] } : p))
+        .filter(p => !p.hidden);
+      merged = [...customs, ...baseFiltered];
+
+      // Recalculate live category counts
+      const counts = {};
+      for (const p of merged) counts[p.category] = (counts[p.category] || 0) + 1;
+      catalogData.categories = (catalogData.categories || []).map(c => ({ ...c, count: counts[c.id] || 0 }));
+      catalogData.total = merged.length;
+
+      if (cms.settings) applyCmsSettings(cms.settings);
+    }
+
+    allProducts = merged;
+    qsa("[data-cms-total]").forEach(el => { el.textContent = `${allProducts.length}+`; });
   } catch (err) {
-    console.error("Failed to load products.json", err);
+    console.error("Failed to load catalogue", err);
     return;
   }
 
@@ -108,6 +133,40 @@ async function init() {
   setupShortlistDrawer();
   setupRoomStudio();
   updateShortlistBadge();
+}
+
+function applyCmsSettings(s) {
+  if (s.whatsapp) {
+    WHATSAPP_NUM = String(s.whatsapp).replace(/\D/g, "") || WHATSAPP_NUM;
+    qsa("[data-cms-wa]").forEach(a => {
+      const msg = a.dataset.cmsWa || "Namaste Bhattarai Furniture! I would like to enquire about furniture.";
+      a.href = waUrl(msg);
+    });
+  }
+  if (s.address) qsa("[data-cms-address]").forEach(el => { el.textContent = s.address; });
+  if (s.hours) qsa("[data-cms-hours]").forEach(el => { el.textContent = s.hours; });
+  if (s.phoneDisplay) qsa("[data-cms-phone-text]").forEach(el => { el.textContent = s.phoneDisplay; });
+  if (s.phoneTel) qsa("[data-cms-phone-link]").forEach(a => { a.href = `tel:${s.phoneTel}`; });
+  if (s.email) {
+    qsa("[data-cms-email]").forEach(a => { a.href = `mailto:${s.email}`; a.textContent = s.email; });
+  }
+  if (s.mapsUrl) qsa("[data-cms-maps]").forEach(a => { a.href = s.mapsUrl; });
+  if (s.facebook) qsa("[data-cms-fb]").forEach(a => { a.href = s.facebook; });
+  if (s.instagram) qsa("[data-cms-ig]").forEach(a => { a.href = s.instagram; });
+  if (s.tiktok) qsa("[data-cms-tt]").forEach(a => { a.href = s.tiktok; });
+
+  if (state.category === "all") {
+    if (s.heroEyebrow && qs("[data-cms-hero-eyebrow]")) qs("[data-cms-hero-eyebrow]").textContent = s.heroEyebrow;
+    if (s.heroHeadline && qs("[data-cms-hero-h1]")) qs("[data-cms-hero-h1]").textContent = s.heroHeadline;
+    if (s.heroSubtitle && qs("[data-cms-hero-sub]")) qs("[data-cms-hero-sub]").textContent = s.heroSubtitle;
+  }
+
+  if (Array.isArray(s.faqs) && s.faqs.length && qs("#faqGrid")) {
+    const esc = str => String(str || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    qs("#faqGrid").innerHTML = s.faqs.map(f =>
+      `<details class="faq-card"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`
+    ).join("");
+  }
 }
 
 // ---------- Flagship Hero ----------

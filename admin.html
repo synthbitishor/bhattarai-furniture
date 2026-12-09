@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Bhattarai Furniture — CMS Admin</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <!-- Login View -->
+  <section class="login-shell" id="loginView">
+    <form class="login-card" id="loginForm">
+      <img src="assets/bf-logo.png" alt="Bhattarai Furniture" class="login-logo" />
+      <h1>Storefront CMS</h1>
+      <p>Sign in to update furniture prices, upload new products, and manage Butwal showroom details live.</p>
+      <div class="field">
+        <label for="loginPassword">Admin Password</label>
+        <input id="loginPassword" type="password" class="input" placeholder="Enter CMS password" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn btn-dark" style="width:100%;" id="loginBtn">Sign In to CMS</button>
+      <div class="err-msg" id="loginErr"></div>
+      <div style="margin-top:16px;text-align:center;font-size:12.5px;color:var(--muted);">
+        <a href="index.html">← Back to Bhattarai Furniture Website</a>
+      </div>
+    </form>
+  </section>
+
+  <!-- Main Admin Shell -->
+  <div class="app-shell" id="adminApp">
+    <aside class="sidebar">
+      <a href="index.html" class="side-brand" target="_blank" rel="noopener">
+        <img src="assets/bf-logo.png" alt="Bhattarai Furniture" />
+      </a>
+      <nav class="side-nav">
+        <button type="button" class="nav-item active" data-tab="overview">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Overview
+        </button>
+        <button type="button" class="nav-item" data-tab="products">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+          Products
+        </button>
+        <button type="button" class="nav-item" data-tab="settings">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          Showroom &amp; Site
+        </button>
+        <button type="button" class="nav-item" data-tab="faqs">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          FAQs
+        </button>
+      </nav>
+      <div class="side-foot">
+        <a href="index.html" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.18);">View Live Site ↗</a>
+        <button type="button" class="btn btn-sm" id="logoutBtn" style="color:rgba(255,255,255,0.72);">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <!-- Overview Tab -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="page-head">
+          <div>
+            <h2>CMS Overview</h2>
+            <p id="lastUpdatedLabel">Connected to Vercel Blob live storage</p>
+          </div>
+          <button type="button" class="btn btn-accent" id="quickAddBtn">+ Add New Product</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><small>Live Products</small><strong id="statTotal">0</strong></div>
+          <div class="stat-card"><small>Added via CMS</small><strong id="statCustom">0</strong></div>
+          <div class="stat-card"><small>Featured Items</small><strong id="statFeatured">0</strong></div>
+          <div class="stat-card"><small>Hidden / Out of Stock</small><strong id="statHidden">0</strong></div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 8px;">Instant Live Sync</h3>
+          <p style="margin:0 0 16px;font-size:14px;color:var(--muted);">
+            Every change you save here — product prices, new photos uploaded from your phone, showroom address, WhatsApp number, or FAQs — updates <strong>bhattarai-furniture.vercel.app</strong> immediately without redeploying code.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-dark" data-jump="products">Manage Products</button>
+            <button type="button" class="btn btn-outline" data-jump="settings">Edit Showroom &amp; Contact</button>
+            <button type="button" class="btn btn-outline" data-jump="faqs">Edit FAQs</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Products Tab -->
+      <section class="tab-panel" id="tab-products">
+        <div class="page-head">
+          <div>
+            <h2>Products Manager</h2>
+            <p>Edit prices, upload photos, toggle color swatches, feature on hero, or hide out-of-stock pieces.</p>
+          </div>
+          <button type="button" class="btn btn-accent" id="addProductBtn">+ Add New Product</button>
+        </div>
+
+        <div class="prod-toolbar">
+          <div class="prod-filters">
+            <input id="adminSearch" type="search" class="input" placeholder="Search model code or name..." />
+            <select id="adminCatFilter" class="select">
+              <option value="all">All Categories</option>
+            </select>
+            <select id="adminStatusFilter" class="select">
+              <option value="all">All Status</option>
+              <option value="custom">Added via CMS</option>
+              <option value="featured">Featured Only</option>
+              <option value="edited">Edited Items</option>
+              <option value="hidden">Hidden Items</option>
+            </select>
+          </div>
+          <span id="adminProdCount" style="font-size:13px;color:var(--muted);"></span>
+        </div>
+
+        <div class="prod-list" id="adminProdList"></div>
+        <div style="text-align:center;margin-top:18px;">
+          <button type="button" class="btn btn-outline" id="adminLoadMoreBtn">Show More</button>
+        </div>
+      </section>
+
+      <!-- Settings Tab -->
+      <section class="tab-panel" id="tab-settings">
+        <div class="page-head">
+          <div>
+            <h2>Showroom &amp; Site Details</h2>
+            <p>Update your phone, WhatsApp, address, social links, and homepage hero copy live.</p>
+          </div>
+          <button type="button" class="btn btn-accent" id="saveSettingsBtn">Save Site Details</button>
+        </div>
+        <form class="card form-grid" id="settingsForm">
+          <div class="field"><label>Brand Name</label><input name="brandName" class="input" /></div>
+          <div class="field"><label>Opening Hours</label><input name="hours" class="input" /></div>
+          <div class="field full"><label>Showroom Address</label><input name="address" class="input" /></div>
+          <div class="field"><label>Display Phone</label><input name="phoneDisplay" class="input" placeholder="+977 9701755555" /></div>
+          <div class="field"><label>WhatsApp Number (digits only)</label><input name="whatsapp" class="input" placeholder="9779701755555" /></div>
+          <div class="field"><label>Email</label><input name="email" class="input" /></div>
+          <div class="field"><label>Google Maps Link</label><input name="mapsUrl" class="input" /></div>
+          <div class="field"><label>Facebook URL</label><input name="facebook" class="input" /></div>
+          <div class="field"><label>Instagram URL</label><input name="instagram" class="input" /></div>
+          <div class="field full"><label>TikTok URL</label><input name="tiktok" class="input" /></div>
+          <div class="field full"><label>Homepage Eyebrow Label</label><input name="heroEyebrow" class="input" /></div>
+          <div class="field full"><label>Homepage Main Headline (H1)</label><input name="heroHeadline" class="input" /></div>
+          <div class="field full"><label>Homepage Subtitle</label><textarea name="heroSubtitle" class="textarea"></textarea></div>
+        </form>
+      </section>
+
+      <!-- FAQs Tab -->
+      <section class="tab-panel" id="tab-faqs">
+        <div class="page-head">
+          <div>
+            <h2>Storefront FAQs</h2>
+            <p>Manage the common questions displayed on your website.</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-outline" id="addFaqBtn">+ Add FAQ</button>
+            <button type="button" class="btn btn-accent" id="saveFaqsBtn">Save FAQs</button>
+          </div>
+        </div>
+        <div class="card" id="faqListEditor"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Product Drawer -->
+  <div class="drawer-bg" id="productDrawer">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h3 id="drawerTitle">Add Product</h3>
+        <button type="button" class="btn btn-sm btn-outline" id="closeDrawerBtn">Close</button>
+      </div>
+      <form class="drawer-body" id="productForm">
+        <input type="hidden" name="id" />
+        <input type="hidden" name="isCustom" />
+        <div class="upload-box">
+          <img id="prodImgPreview" class="upload-preview" src="assets/bf-icon.png" alt="Preview" />
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-dark" id="triggerUploadBtn">Upload Photo (Phone / PC)</button>
+            <input type="file" id="prodFileInput" accept="image/*" hidden />
+          </div>
+          <div id="uploadStatus" style="font-size:12px;color:var(--muted);margin-top:6px;">Auto-compressed to crisp WebP on Vercel Blob</div>
+        </div>
+
+        <div class="field"><label>Image URL</label><input name="img" class="input" placeholder="Upload above or paste image path/URL" required /></div>
+        <div class="form-grid">
+          <div class="field"><label>Model Code</label><input name="code" class="input" placeholder="BF-701" required /></div>
+          <div class="field"><label>Category</label><select name="category" class="select" id="drawerCatSelect"></select></div>
+        </div>
+        <div class="field"><label>Product Name</label><input name="name" class="input" placeholder="Modern L-Shape Corner Sofa" required /></div>
+        <div class="form-grid">
+          <div class="field"><label>Price in NPR (blank = Ask for Price)</label><input name="price" type="number" min="0" class="input" placeholder="85000" /></div>
+          <div class="field"><label>Subcategory</label><input name="subcategory" class="input" placeholder="Corner Sofa" /></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Dimensions / Size</label><input name="dimensions" class="input" placeholder="W 96 x D 34 x H 32 in" /></div>
+          <div class="field"><label>Warranty (optional)</label><input name="warranty" class="input" placeholder="5-Year Warranty" /></div>
+        </div>
+        <div class="check-row">
+          <label><input type="checkbox" name="supportsColor" /> Enable 6 Color Options</label>
+          <label><input type="checkbox" name="featured" /> Featured on Hero/Top</label>
+          <label><input type="checkbox" name="hidden" /> Hide (Out of Stock)</label>
+        </div>
+      </form>
+      <div class="drawer-foot">
+        <button type="button" class="btn btn-danger btn-sm" id="drawerDeleteBtn">Delete / Reset</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" id="drawerCancelBtn">Cancel</button>
+          <button type="button" class="btn btn-accent btn-sm" id="drawerSaveBtn">Save Live</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
